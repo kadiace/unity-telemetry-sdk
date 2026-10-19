@@ -1,0 +1,11 @@
+bin/
+obj/
+[Ll]ibrary/
+[Tt]emp/
+[Ll]ogs/
+UserSettings/
+*.csproj.user
+ValidationResults.json
+unity-validation.log
+/Tests~/UnityProject/ProjectSettings/*
+!/Tests~/UnityProject/ProjectSettings/ProjectVersion.txt
