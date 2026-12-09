@@ -1,5 +1,5 @@
 {
   "dependencies": {
-    "com.unitytesthub.telemetry": "file:../../.."
+    "com.kadiace.unitysdk": "file:../../.."
   }
 }
