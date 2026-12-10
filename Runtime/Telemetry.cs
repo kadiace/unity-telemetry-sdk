@@ -49,7 +49,7 @@ namespace UnityTestHub.Telemetry
                 UploadIntervalMilliseconds = settings.uploadIntervalMilliseconds,
                 RetryPendingOnStartup = settings.retryPendingOnStartup, UploadOnQuit = settings.uploadOnQuit,
                 ShutdownTimeoutMilliseconds = settings.shutdownTimeoutMilliseconds,
-                DirectoryPath = Path.Combine(Application.persistentDataPath, "unity-telemetry", settings.projectId),
+                DirectoryPath = Path.Combine(Application.persistentDataPath, "unity-telemetry", settings.projectId, Application.isEditor ? "editor" : "player"),
                 QueueCapacity = settings.queueCapacity, BatchSize = settings.batchSize,
                 MaxEventBytes = settings.maxEventBytes, MaxDiskBytes = (long)settings.maxDiskMegabytes * 1024 * 1024,
                 RequestTimeoutMilliseconds = checked(settings.requestTimeoutSeconds * 1000), Gzip = settings.gzip

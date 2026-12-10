@@ -1,6 +1,6 @@
 {
   "name": "com.kadiace.unitysdk",
-  "version": "0.0.3",
+  "version": "0.0.5",
   "displayName": "Unity Test Hub Telemetry",
   "description": "Threaded log capture, durable JSONL batches, structured events and metrics.",
   "unity": "2021.3",
