@@ -38,7 +38,9 @@ namespace UnityTestHub.Telemetry
 #if UNITY_WEBGL && !UNITY_EDITOR
             throw new PlatformNotSupportedException("Telemetry requires threads and a writable filesystem; WebGL is unsupported.");
 #else
-            var baseUrl = Debug.isDebugBuild || Application.isEditor ? settings.developmentUrl : settings.releaseUrl;
+            var baseUrl = Debug.isDebugBuild || Application.isEditor
+                ? settings.developmentUrl
+                : (string.IsNullOrWhiteSpace(settings.releaseUrl) ? settings.developmentUrl : settings.releaseUrl);
             client = new TelemetryClient(new TelemetryOptions
             {
                 Endpoint = (baseUrl ?? "").TrimEnd('/') + "/api/v1/logs/batches",
@@ -49,7 +51,7 @@ namespace UnityTestHub.Telemetry
                 UploadIntervalMilliseconds = settings.uploadIntervalMilliseconds,
                 RetryPendingOnStartup = settings.retryPendingOnStartup, UploadOnQuit = settings.uploadOnQuit,
                 ShutdownTimeoutMilliseconds = settings.shutdownTimeoutMilliseconds,
-                DirectoryPath = Path.Combine(Application.persistentDataPath, "unity-telemetry", settings.projectId),
+                DirectoryPath = Path.Combine(Application.persistentDataPath, "unity-telemetry", settings.projectId, Application.isEditor ? "editor" : "player"),
                 QueueCapacity = settings.queueCapacity, BatchSize = settings.batchSize,
                 MaxEventBytes = settings.maxEventBytes, MaxDiskBytes = (long)settings.maxDiskMegabytes * 1024 * 1024,
                 RequestTimeoutMilliseconds = checked(settings.requestTimeoutSeconds * 1000), Gzip = settings.gzip
