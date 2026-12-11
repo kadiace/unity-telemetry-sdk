@@ -12,6 +12,8 @@ namespace UnityTestHub.Telemetry
         public string Version;
         public string Commit;
         public string DirectoryPath;
+        public bool SaveLocalLogFile = true;
+        public string LocalLogDirectoryPath = "";
         public int QueueCapacity = 2048;
         public int BatchSize = 100;
         public int MaxEventBytes = 64 * 1024;

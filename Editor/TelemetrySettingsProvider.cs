@@ -84,6 +84,8 @@ namespace UnityTestHub.Telemetry.Editor
             EditorGUILayout.PropertyField(serialized.FindProperty("autoStart"));
             EditorGUILayout.PropertyField(serialized.FindProperty("telemetryEnabled"));
             EditorGUILayout.PropertyField(serialized.FindProperty("captureUnityLogs"));
+            EditorGUILayout.PropertyField(serialized.FindProperty("saveLocalLogFile"), new GUIContent("Save Local Log File", "Collector로 전송하는 것과 동일한 NDJSON 로그 파일을 빌드 폴더 내부에 저장합니다."));
+            EditorGUILayout.PropertyField(serialized.FindProperty("localLogFolderName"), new GUIContent("Local Log Folder", "빌드 폴더 내부에 생성할 로그 폴더 이름 (기본값: TelemetryLogs)"));
             EditorGUILayout.PropertyField(serialized.FindProperty("minimumLevel"));
 
             EditorGUILayout.Space(8);

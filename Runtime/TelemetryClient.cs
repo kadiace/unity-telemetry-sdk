@@ -24,12 +24,13 @@ namespace UnityTestHub.Telemetry
         private HttpWebRequest activeRequest;
         private Timer shutdownTimer;
         private long sequence, dropped, delivered, rejected;
-        private string scene = "", lastError = "", clientId;
+        private string scene = "", lastError = "", clientId, localLogFilePath = "";
         private string sessionId = Guid.NewGuid().ToString("N");
         private readonly Random random = new Random();
 
         public string SessionId => Volatile.Read(ref sessionId) ?? "";
         public string ClientId => Volatile.Read(ref clientId) ?? "";
+        public string LocalLogFilePath => Volatile.Read(ref localLogFilePath) ?? "";
         public string LastError => Volatile.Read(ref lastError);
         public long DroppedCount => Interlocked.Read(ref dropped);
         public long DeliveredBatchCount => Interlocked.Read(ref delivered);
@@ -163,6 +164,7 @@ namespace UnityTestHub.Telemetry
                     File.Move(identity + ".tmp", identity);
                 }
                 Volatile.Write(ref clientId, File.ReadAllText(identity));
+                InitializeLocalLogFile();
                 foreach (var temporary in Directory.GetDirectories(options.DirectoryPath, "*.tmp")) Directory.Delete(temporary, true);
                 foreach (var acknowledged in Directory.GetDirectories(options.DirectoryPath, "*.ack")) Directory.Delete(acknowledged, true);
                 uploader = new Thread(UploadLoop) { IsBackground = true, Name = "Unity Telemetry Upload" };
@@ -243,6 +245,7 @@ namespace UnityTestHub.Telemetry
         private void Persist(List<string> pending)
         {
             var body = Encoding.UTF8.GetBytes(string.Join("\n", pending) + "\n");
+            AppendLocalLog(body);
             long diskBytes = 0;
             foreach (var file in Directory.GetFiles(options.DirectoryPath, "*", SearchOption.AllDirectories))
                 diskBytes += new FileInfo(file).Length;
@@ -361,6 +364,58 @@ namespace UnityTestHub.Telemetry
                     return response == null ? 0 : (int)response.StatusCode;
             }
             finally { Volatile.Write(ref activeRequest, null); }
+        }
+
+        private void InitializeLocalLogFile()
+        {
+            if (!options.SaveLocalLogFile || string.IsNullOrWhiteSpace(options.LocalLogDirectoryPath)) return;
+            try
+            {
+                Directory.CreateDirectory(options.LocalLogDirectoryPath);
+                var safeVersion = SanitizeFileNameSegment(options.Version);
+                var currentSession = Volatile.Read(ref sessionId) ?? "";
+                var shortSession = currentSession.Length > 8 ? currentSession.Substring(0, 8) : currentSession;
+                var stamp = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
+                var fileName = string.IsNullOrEmpty(shortSession)
+                    ? $"telemetry-{safeVersion}-{stamp}.ndjson"
+                    : $"telemetry-{safeVersion}-{stamp}-{shortSession}.ndjson";
+                Volatile.Write(ref localLogFilePath, Path.Combine(options.LocalLogDirectoryPath, fileName));
+            }
+            catch (Exception error)
+            {
+                Volatile.Write(ref lastError, "LocalLogInit " + error.GetType().Name + ": " + error.Message);
+            }
+        }
+
+        private void AppendLocalLog(byte[] body)
+        {
+            var path = Volatile.Read(ref localLogFilePath);
+            if (string.IsNullOrEmpty(path) || body == null || body.Length == 0) return;
+            try
+            {
+                using (var stream = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.Read))
+                {
+                    stream.Write(body, 0, body.Length);
+                    stream.Flush(true);
+                }
+            }
+            catch (Exception error)
+            {
+                Volatile.Write(ref lastError, "LocalLogWrite " + error.GetType().Name + ": " + error.Message);
+            }
+        }
+
+        private static string SanitizeFileNameSegment(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return "unknown";
+            var invalid = Path.GetInvalidFileNameChars();
+            var builder = new StringBuilder(value.Length);
+            foreach (var c in value.Trim())
+            {
+                if (Array.IndexOf(invalid, c) >= 0 || char.IsWhiteSpace(c)) builder.Append('_');
+                else builder.Append(c);
+            }
+            return builder.Length > 0 ? builder.ToString() : "unknown";
         }
 
         private static void WriteDurable(string path, byte[] bytes)

@@ -13,6 +13,8 @@ namespace UnityTestHub.Telemetry
         public string developmentUrl = "http://localhost:8080";
         public string releaseUrl = "";
         public bool captureUnityLogs = true;
+        public bool saveLocalLogFile = true;
+        public string localLogFolderName = "TelemetryLogs";
         public bool gzip = true;
         public bool telemetryEnabled = true;
         public TelemetryLevel minimumLevel = TelemetryLevel.Info;
